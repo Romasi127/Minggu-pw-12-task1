@@ -1,0 +1,171 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Data Baru</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+    <div class="container mt-5">
+        <h1 id="judul" class="text-primary text-center mb-4">Tambah Data Baru</h1>
+
+        <form class="border p-4 bg-white shadow rounded" id="dataForm">
+            <div class="mb-4">
+                <label for="dataType" class="form-label fw-bold">Pilih Tipe Data</label>
+                <select id="dataType" class="form-select" required>
+                    <option value="" disabled selected>Pilih salah satu...</option>
+                    <option value="item">Item</option>
+                    <option value="customer">Customer</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="name" class="form-label">Nama (Item/Customer)</label>
+                <input type="text" id="name" class="form-control" required>
+            </div>
+
+            <div id="itemFields" class="data-fields" style="display: none;">
+                <h5 class="mt-4 mb-3 text-primary">Detail Item</h5>
+                <div class="mb-3">
+                    <label for="qty_stock" class="form-label">Stok Item</label>
+                    <input type="number" id="qty_stock" class="form-control" min="0">
+                </div>
+                <div class="mb-3">
+                    <label for="price" class="form-label">Harga Item</label>
+                    <input type="number" id="price" class="form-control" min="0">
+                </div>
+            </div>
+
+            <div id="customerFields" class="data-fields" style="display: none;">
+                <h5 class="mt-4 mb-3 text-success">Detail Customer</h5>
+                <div class="mb-3">
+                    <label for="address" class="form-label">Alamat Customer</label>
+                    <input type="text" id="address" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label for="phone" class="form-label">Nomor Telepon</label>
+                    <input type="tel" id="phone" class="form-control">
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="d-flex justify-content-between">
+                <button type="submit" id="addDataButton" class="btn btn-primary">Tambah Data</button>
+                <button type="button" id="batal" class="btn btn-secondary" onclick="history.back()">Kembali</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const dataTypeSelect = document.getElementById('dataType');
+        const itemFields = document.getElementById('itemFields');
+        const customerFields = document.getElementById('customerFields');
+        const form = document.getElementById('dataForm');
+        const submitButton = document.getElementById('addDataButton');
+
+        // Fungsi untuk menampilkan/menyembunyikan field
+        dataTypeSelect.addEventListener('change', function() {
+            const selectedType = dataTypeSelect.value;
+            itemFields.style.display = 'none';
+            customerFields.style.display = 'none';
+
+            // Mengubah teks tombol submit
+            submitButton.textContent = `Tambah ${selectedType.charAt(0).toUpperCase() + selectedType.slice(1)}`;
+
+            if (selectedType === 'item') {
+                itemFields.style.display = 'block';
+            } else if (selectedType === 'customer') {
+                customerFields.style.display = 'block';
+            }
+        });
+
+        // Fungsi utama untuk menambahkan data
+        form.addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const selectedType = dataTypeSelect.value;
+            const name = document.getElementById("name").value.trim();
+
+            if (!selectedType || !name) {
+                alert("Pastikan Anda memilih tipe data dan mengisi nama.");
+                return;
+            }
+
+            let endpoint = "";
+            let dataPayload = {};
+            let successMessage = "";
+            let missingFields = [];
+
+            if (selectedType === 'item') {
+                endpoint = "/api/items";
+                const qty_stock = document.getElementById("qty_stock").value;
+                const price = document.getElementById("price").value;
+
+                if (!qty_stock || !price) {
+                    missingFields.push("Stok Item", "Harga Item");
+                } else {
+                    dataPayload = {
+                        name: name,
+                        qty_stock: parseInt(qty_stock),
+                        price: parseInt(price)
+                    };
+                    successMessage = "Item berhasil ditambahkan";
+                }
+
+            } else if (selectedType === 'customer') {
+                endpoint = "/api/customers";
+                const address = document.getElementById("address").value.trim();
+                const phone = document.getElementById("phone").value.trim();
+
+                if (!address || !phone) {
+                    missingFields.push("Alamat Customer", "Nomor Telepon");
+                } else {
+                    dataPayload = {
+                        name: name,
+                        address: address,
+                        phone: phone
+                    };
+                    successMessage = "Customer berhasil ditambahkan";
+                }
+            }
+
+            // Validasi Field
+            if (missingFields.length > 0) {
+                alert(`Harap lengkapi field berikut: ${missingFields.join(', ')}`);
+                return;
+            }
+
+            try {
+                const result = await fetch(endpoint, {
+                    method: "POST",
+                    headers: {
+                        "Content-type": "application/json"
+                    },
+                    body: JSON.stringify(dataPayload)
+                });
+
+                if (result.ok) {
+                    const response = await result.json();
+                    // Sesuaikan logic response.response != null dengan respons API backend Anda
+                    if (response) { 
+                        alert(successMessage);
+                        window.location.href = "/";
+                    } else {
+                        alert(`Gagal menambahkan data ${selectedType}.`);
+                    }
+                } else {
+                    alert(`Gagal terhubung ke API ${endpoint}. Status: ${result.status}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert("Terjadi kesalahan saat mengirim data.");
+            }
+        });
+    </script>
+</body>
+
+</html>

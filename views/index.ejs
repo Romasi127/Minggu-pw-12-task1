@@ -1,0 +1,126 @@
+<!-- index.ejs -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Item</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+    <div class="container mt-5">
+        <h1 id="judul" class="text-primary text-center mb-4">Data Item</h1>
+        <div class="d-flex justify-content-end mb-3">
+            <a id="baru" href="/tambah" class="btn btn-primary">Tambah Data Baru</a>
+        </div>
+
+        <h4 class="mb-3">Tabel Data Item</h4>
+        <table class="table table-bordered table-striped">
+            <thead class="table-primary">
+                <tr>
+                    <th>No.</th>
+                    <th>Nama Item</th>
+                    <th>Stok Item</th>
+                    <th>Harga Item</th>
+                    <th colspan="2" class="text-center">Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="data">
+                <% let nomor = 0; %>
+                <% if (typeof barang !== 'undefined') { %>
+                <% barang.forEach(items => { %>
+                    <% nomor += 1; %>
+                    <tr>
+                        <td><%= nomor %></td>
+                        <td><%= items.name %></td>
+                        <td><%= items.qty_stock %></td>
+                        <td><%= items.price %></td>
+                        <td class='text-center'>
+                            <a href='/edit/<%= items.id %>' class='btn btn-warning btn-sm'>Edit</a>
+                        </td>
+                        <td class='text-center'>
+                            <button onclick=<%='deleteItem('+items.id+')' %> class='btn btn-danger btn-sm'>Hapus</button>
+                       </td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr><td colspan="6" class="text-center">Data Item tidak tersedia.</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+        
+        <h4 class="mb-3">Tabel Data Customer</h4>
+        <table class="table table-bordered table-striped">
+            <thead class="table-primary">
+                <tr>
+                    <th>No.</th>
+                    <th>Nama Customers</th>
+                    <th>Alammat</th>
+                    <th>No.Telepon</th>
+                    <th colspan="2" class="text-center">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% let nomor2 = 0; %>
+                <% if (typeof customer !== 'undefined') { %>
+                    <% customer.forEach(cust => { %>
+                        <% nomor2 += 1; %>
+                    <tr>
+                        <td><%= nomor2 %></td> <td><%= cust.name %></td>
+                        <td><%= cust.address %></td>
+                        <td><%= cust.phone %></td>
+                        <td class='text-center'>
+                            <a href='/edit-customers/<%= cust.id %>' class='btn btn-warning btn-sm'>Edit</a>
+                        </td>
+                        <td class='text-center'>
+                            <button onclick=<%='deleteCustomers('+cust.id+')' %> class='btn btn-danger btn-sm'>Hapus</button>
+                    </td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr><td colspan="6" class="text-center">Data Customer tidak tersedia.</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+
+    </div>
+
+    <script>
+        // Fungsi untuk menghapus Item
+        async function deleteItem(id) {
+            if (confirm("Apakah Anda yakin ingin menghapus item ini?")) {
+                let result = await fetch(`/api/items/${id}`, {
+                    method: "DELETE"
+                });
+
+                if (result.ok) {
+                    alert("Item berhasil dihapus");
+                    location.reload();
+                } else {
+                    alert("Gagal menghapus item");
+                }
+            }
+        }
+
+        // Fungsi untuk menghapus Customer
+        async function deleteCustomer(id) {
+            if (confirm("Apakah Anda yakin ingin menghapus customer ini?")) {
+                let result = await fetch(`/api/customers/${id}`, { 
+                    method: "DELETE"
+                });
+
+                if (result.ok) {
+                    alert("Customer berhasil dihapus");
+                    location.reload();
+                } else {
+                    alert("Gagal menghapus customer");
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>
